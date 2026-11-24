@@ -3,11 +3,12 @@
 namespace App\Http\Controllers;
 
 use App\Services\Insights\FinanceSnapshotBuilder;
+use App\Services\Insights\InsightDetector;
 use Illuminate\Http\Request;
 
 class InsightController extends Controller
 {
-    public function index(Request $request, FinanceSnapshotBuilder $builder)
+    public function index(Request $request, FinanceSnapshotBuilder $builder, InsightDetector $detector)
     {
         $user = auth('sanctum')->user();
 
@@ -15,10 +16,17 @@ class InsightController extends Controller
 
         $snapshot = $builder->build($user, $month);
 
+        $insights = $detector->detect($snapshot);
+
+
         return response()->json([
             'success' => true,
-            'message' => 'Insights snapshot fetched successfully',
-            'data' => $snapshot,
+            'message' => 'Insights fetched successfully',
+            'data' => [
+                'month' => $snapshot['month'],
+                'summary' => $snapshot['summary'],
+                'insights' => $insights,
+            ],
         ]);
     }
 }
