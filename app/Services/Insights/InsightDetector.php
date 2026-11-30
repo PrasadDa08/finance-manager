@@ -8,7 +8,7 @@ class InsightDetector
     {
         $insights = [];
         $summary = $snapshot['summary'] ?? [];
-        $categories = $snapshot['expense_by_category'] ?? [];
+        $categories = array_values($snapshot['expense_by_category'] ?? []);
         $daily = $snapshot['daily'] ?? [];
 
         // 1. Top category

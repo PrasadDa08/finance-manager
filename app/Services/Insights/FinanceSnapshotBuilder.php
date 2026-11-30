@@ -42,7 +42,7 @@ class FinanceSnapshotBuilder
 
         $expenseByCategory = Transaction::where('user_id', $user->id)->where('type', 'expense')->whereBetween('transaction_date', [$monthStart, $monthEnd])->selectRaw('category_id, SUM(amount) as total_amt')->groupBy('category_id')->orderByDesc('total_amt')->get();
 
-        $lastExpenseByCategory = Transaction::where('user_id', $user->id)->where('type', 'expense')->whereBetween('transaction_date', [$prevStart->toDateString(), $prevEnd->toDateString()])->selectRaw('category_id, SUM(amount) as last_amt')->groupBy('category_id') ->orderByDesc('last_amt')->get()->keyBy('category_id');
+        $lastExpenseByCategory = Transaction::where('user_id', $user->id)->where('type', 'expense')->whereBetween('transaction_date', [$prevStart->toDateString(), $prevEnd->toDateString()])->selectRaw('category_id, SUM(amount) as last_amt')->groupBy('category_id')->orderByDesc('last_amt')->get()->keyBy('category_id');
 
         $byCaregoryVsLast = $expenseByCategory->map(function ($catExp) use ($lastExpenseByCategory) {
             $category = Category::find($catExp->category_id);
@@ -95,7 +95,7 @@ class FinanceSnapshotBuilder
                 'last_month_expense' => $lastMonthExpense,
                 'expense_vs_last_month_percent' => $expenseVsLast,
             ],
-            'expense_by_category' => $byCaregoryVsLast,
+            'expense_by_category' => $byCaregoryVsLast->values()->all(),
 
             'daily' => [
                 'days_in_month' => $daysInMonth,
