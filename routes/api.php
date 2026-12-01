@@ -8,6 +8,7 @@ use App\Http\Controllers\DailySpendController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ExportController;
 use App\Http\Controllers\FeedbackController;
+use App\Http\Controllers\InsightChatController;
 use App\Http\Controllers\InsightController;
 use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
@@ -48,4 +49,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::put('/profile/password', [ProfileController::class, 'updatePassword']);
     Route::get('/export/transactions', [ExportController::class, 'transactions']);
     Route::get('/insights', [InsightController::class, 'index']);
+    Route::post('/insights/chat', [InsightChatController::class, 'chats']);
 });
