@@ -33,21 +33,26 @@ class FinanceSnapshotBuilder
 
         $lastMonthExpense = Transaction::where('user_id', $user->id)->where('type', 'expense')->whereBetween('transaction_date', [$prevStart->toDateString(), $prevEnd->toDateString()])->sum('amount');
 
+        $lastMonthIncome = Transaction::where('user_id', $user->id)->where('type', 'income')->whereBetween('transaction_date', [$prevStart->toDateString(), $prevEnd->toDateString()])->sum('amount');
+
+        $lastNet = $lastMonthIncome - $lastMonthExpense;
+
         if ($lastMonthExpense > 0) {
             $expenseVsLast = round((($totalExpense - $lastMonthExpense) / $lastMonthExpense) * 100, 1);
         } else {
             $expenseVsLast = $totalExpense > 0 ? 100 : 0;
         }
 
-
         $expenseByCategory = Transaction::where('user_id', $user->id)->where('type', 'expense')->whereBetween('transaction_date', [$monthStart, $monthEnd])->selectRaw('category_id, SUM(amount) as total_amt')->groupBy('category_id')->orderByDesc('total_amt')->get();
 
         $lastExpenseByCategory = Transaction::where('user_id', $user->id)->where('type', 'expense')->whereBetween('transaction_date', [$prevStart->toDateString(), $prevEnd->toDateString()])->selectRaw('category_id, SUM(amount) as last_amt')->groupBy('category_id')->orderByDesc('last_amt')->get()->keyBy('category_id');
 
-        $byCaregoryVsLast = $expenseByCategory->map(function ($catExp) use ($lastExpenseByCategory) {
+        $byCaregoryVsLast = $expenseByCategory->map(function ($catExp) use ($lastExpenseByCategory, $totalExpense) {
             $category = Category::find($catExp->category_id);
             $totalExpAmount = $catExp->total_amt;
             $totalLastAmt = $lastExpenseByCategory->get($catExp->category_id)?->last_amt ?? 0;
+
+            $catExpenseVsOverallExpense = ($totalExpAmount / $totalExpense) * 100;
 
             $net = $totalExpAmount - $totalLastAmt;
 
@@ -62,6 +67,8 @@ class FinanceSnapshotBuilder
                 'current_expense' => $totalExpAmount,
                 'last_month_expense' => $totalLastAmt,
                 'current_vs_last_month_percentage' => $vsPercentage,
+                'current_expense_vs_overall_expense' => $catExpenseVsOverallExpense,
+                'status' => $vsPercentage > 0 ? "Positive" : "Negative"
             ];
         });
 
@@ -79,6 +86,21 @@ class FinanceSnapshotBuilder
 
         $daysRemaining = max($daysInMonth - $daysElasped, 0);
 
+        $dateViseExpenses = Transaction::where('user_id', $user->id)->where('type', 'expense')->whereBetween('transaction_date', [$start->toDateString(), $end->toDateString()])->selectRaw('transaction_date, Sum(amount) as total')->groupBy('transaction_date')->pluck('total', 'transaction_date');
+
+        $biggestDay = $dateViseExpenses->search($dateViseExpenses->max());
+        $biggestAmount = (float) $dateViseExpenses->max();
+
+        $biggestAmountVsOverall = ($biggestAmount / $totalExpense) * 100;
+
+
+        $averagDailyLimit = round($totalExpense / $daysInMonth, 2) ?? 0;
+
+        $noOfOverspentDays = $dateViseExpenses->filter(function ($dayTotal) use ($averagDailyLimit) {
+
+            return (float)$dayTotal > $averagDailyLimit;
+        })->count();
+
         $avgDaily = $daysElasped > 0 ? round($totalExpense / $daysElasped, 2) : 0;
         $projected = $daysElasped > 0 ? round(($totalExpense / $daysElasped) * $daysInMonth, 0) : 0;
 
@@ -92,8 +114,11 @@ class FinanceSnapshotBuilder
                 'total_expense' => $totalExpense,
                 'net' => $net,
                 'savings_rate_percent' => $savingsRate,
+                'last_month_income' => $lastMonthIncome,
                 'last_month_expense' => $lastMonthExpense,
+                'last_month_net' => $lastNet,
                 'expense_vs_last_month_percent' => $expenseVsLast,
+                'status' => $net > 0 ? "Saved" : "Exceeded",
             ],
             'expense_by_category' => $byCaregoryVsLast->values()->all(),
 
@@ -102,6 +127,10 @@ class FinanceSnapshotBuilder
                 'days_elapsed' => $daysElasped,
                 'days_remaining' => $daysRemaining,
                 'avg_daily_expense' => $avgDaily,
+                'biggest_day_spent' => $biggestDay,
+                'biggest_day_amount' => $biggestAmount,
+                'biggest_amount_vs_overall_expesns' => $biggestAmountVsOverall,
+                'no_of_overspent_days' => $noOfOverspentDays,
                 'projected_month_expense' => $projected,
             ],
         ];
