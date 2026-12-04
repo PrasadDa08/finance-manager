@@ -17,12 +17,12 @@ class ChatInsightDetector
         $income   = (float) ($summary['total_income'] ?? 0);
         $expense  = (float) ($summary['total_expense'] ?? 0);
         $net      = (float) ($summary['net'] ?? 0);
-        $rate     = (float) ($summary['savings_rate_percent'] ?? 0);
+        $rate     = (float) (round($summary['savings_rate_percent'], 2) ?? 0);
 
         $lastIncome  = (float) ($summary['last_month_income'] ?? 0);
         $lastExpense = (float) ($summary['last_month_expense'] ?? 0);
         $lastNet     = (float) ($summary['last_month_net'] ?? 0);
-        $expenseVsLast = $summary['expense_vs_last_month_percent'] ?? 0;
+        $expenseVsLast = round($summary['expense_vs_last_month_percent'], 2) ?? 0;
 
         $ans = match ($questionId) {
 
@@ -36,7 +36,7 @@ class ChatInsightDetector
                 count($categories) === 1 =>
                 "Your highest spending category was {$categories[0]['category']} at ₹{$categories[0]['current_expense']}.",
                 default =>
-                "Your highest spending category was {$categories[0]['category']} at ₹{$categories[0]['current_expense']} ({$categories[0]['current_vs_last_month_percentage']}% vs last month for that category). {$categories[1]['category']} came second at ₹{$categories[1]['current_expense']}. Review {$categories[0]['category']} if you want to cut spending.",
+                "Your highest spending category was {$categories[0]['category']} at ₹{$categories[0]['current_expense']} ({round($categories[0]['current_vs_last_month_percentage'], 0)}% vs last month for that category). {$categories[1]['category']} came second at ₹{$categories[1]['current_expense']}. Review {$categories[0]['category']} if you want to cut spending.",
             },
 
             'net' => $net >= 0
@@ -49,7 +49,7 @@ class ChatInsightDetector
 
             'biggest_day' => empty($daily['biggest_day_spent'])
                 ? "No expenses recorded for this month."
-                : "Your highest spending day was {$daily['biggest_day_spent']}, when you spent ₹{$daily['biggest_day_amount']}. That was {$daily['biggest_amount_vs_overall_expesns']}% of your total monthly expenses.",
+                : "Your highest spending day was {$daily['biggest_day_spent']}, when you spent ₹{$daily['biggest_day_amount']}. That was" . round($daily['biggest_amount_vs_overall_expesns'], 2) . "% of your total monthly expenses.",
 
             'vs_last' => $expense <= $lastExpense
                 ? "You did better on spending. Expenses went from ₹{$lastExpense} to ₹{$expense} (change {$expenseVsLast}%)."
@@ -63,6 +63,5 @@ class ChatInsightDetector
         };
 
         return $ans;
-
     }
 }

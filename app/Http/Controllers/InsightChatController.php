@@ -18,7 +18,7 @@ class InsightChatController extends Controller
 
     public function chats(Request $request, FinanceSnapshotBuilder $builder, ChatInsightDetector $chatDetector)
     {
-        $questionId = $request->questionId;
+        $questionId = $request->question_id;
 
         $user = auth('sanctum')->user();
 
@@ -33,7 +33,7 @@ class InsightChatController extends Controller
             'success' => true,
             'message' => 'Fetched chat ans successfully',
             'data' => [
-                'ans' => $chatAns,
+                'answer' => $chatAns,
             ]
         ]);
     }

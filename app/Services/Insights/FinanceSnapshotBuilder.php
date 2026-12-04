@@ -57,9 +57,9 @@ class FinanceSnapshotBuilder
             $net = $totalExpAmount - $totalLastAmt;
 
             if ($totalLastAmt > 0) {
-                $vsPercentage = $net > 0 ?  round(($net / $totalLastAmt) * 100, 1) . "%" : round(($net / $totalLastAmt) * 100, 1) . "%";
+                $vsPercentage = $net > 0 ?  round(($net / $totalLastAmt) * 100, 1) . "%" : round(($net / $totalLastAmt) * 100, 1);
             } else {
-                $vsPercentage = "+100%";
+                $vsPercentage = "+100";
             }
 
             return [
