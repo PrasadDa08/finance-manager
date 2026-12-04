@@ -36,7 +36,7 @@ class ChatInsightDetector
                 count($categories) === 1 =>
                 "Your highest spending category was {$categories[0]['category']} at ₹{$categories[0]['current_expense']}.",
                 default =>
-                "Your highest spending category was {$categories[0]['category']} at ₹{$categories[0]['current_expense']} ({round($categories[0]['current_vs_last_month_percentage'], 0)}% vs last month for that category). {$categories[1]['category']} came second at ₹{$categories[1]['current_expense']}. Review {$categories[0]['category']} if you want to cut spending.",    
+                "Your highest spending category was " . $categories[0]['category']. " at ₹" . $categories[0]['current_expense'] . " (" . round($categories[0]['current_vs_last_month_percentage'], 2) . "% vs last month for that category). " . $categories[1]['category'] . "came second at ₹" . $categories[1]['current_expense'] . ". Review " . $categories[0]['category']. " if you want to cut spending.",    
             },
 
             'net' => $net >= 0
