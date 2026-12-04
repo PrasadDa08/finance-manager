@@ -12,7 +12,7 @@ class InsightChatController extends Controller
     {
         return match ($questionId) {
             'summary_last' => now()->subMonth()->format('Y-m'),
-            default => now()->subMonth()->format('Y-m'),
+            default => now()->format('Y-m'),
         };
     }
 
