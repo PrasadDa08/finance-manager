@@ -11,7 +11,7 @@ class InsightChatController extends Controller
     private function monthFor(string $questionId): string
     {
         return match ($questionId) {
-            'summary_last' => now()->subMonth()->format('Y-m'),
+            // 'summary_last' => now()->subMonth()->format('Y-m'),
             default => now()->format('Y-m'),
         };
     }
