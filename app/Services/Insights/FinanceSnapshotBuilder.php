@@ -86,7 +86,7 @@ class FinanceSnapshotBuilder
 
         $daysRemaining = max($daysInMonth - $daysElasped, 0);
 
-        $dateViseExpenses = Transaction::where('user_id', $user->id)->where('type', 'expense')->whereBetween('transaction_date', [$start->toDateString(), $end->toDateString()])->selectRaw('transaction_date, Sum(amount) as total')->groupBy('transaction_date')->pluck('total', 'transaction_date');
+        $dateViseExpenses = Transaction::where('user_id', $user->id)->where('type', 'expense')->whereBetween('transaction_date', [$monthStart, $monthEnd])->selectRaw('transaction_date, Sum(amount) as total')->groupBy('transaction_date')->pluck('total', 'transaction_date');
 
         $biggestDay = $dateViseExpenses->search($dateViseExpenses->max());
         $biggestAmount = (float) $dateViseExpenses->max();
