@@ -17,7 +17,7 @@ class RecurringController extends Controller
     {
         $user = auth('sanctum')->user();
 
-        $templates = $user->recurringTemplates()->orderBy('id', 'desc')->get();
+        $templates = $user->recurringTemplates()->with('category:id,name')->orderBy('id', 'desc')->get();
 
         return response()->json([
             "success" => true,
