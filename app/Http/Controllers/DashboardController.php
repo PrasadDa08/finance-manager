@@ -149,7 +149,7 @@ class DashboardController extends Controller
 
         $monthEnd = Carbon::now()->endOfMonth()->format("Y-m-d");
 
-        $totalIncome = Transaction::where('user_id', $user->id)->where('type', 'income')->whereBetween([$monthStart, $monthEnd])->sum('amount');
+        $totalIncome = Transaction::where('user_id', $user->id)->where('type', 'income')->whereBetween('transaction_date', [$monthStart, $monthEnd])->sum('amount');
 
         $daysInMonth = Carbon::now()->startOfMonth()->daysInMonth();
 
