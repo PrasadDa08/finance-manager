@@ -114,10 +114,11 @@ class DashboardController extends Controller
         };
     }
 
-    private function calculateBalance(int $userId, ?int $accountId = null): float{
+    private function calculateBalance(int $userId, ?int $accountId = null): float
+    {
         $accountsQuery = Account::where('user_id', $userId);
 
-        if($accountId){
+        if ($accountId) {
             $accountsQuery->where('id', $accountId);
         }
 
@@ -125,7 +126,7 @@ class DashboardController extends Controller
 
         $balance = 0;
 
-        foreach($accounts as $account){
+        foreach ($accounts as $account) {
             $txQuery = Transaction::where('user_id', $userId)->where('account_id', $account->id);
 
             $income = (clone $txQuery)->where('type', 'income')->sum('amount');
@@ -135,5 +136,46 @@ class DashboardController extends Controller
         }
 
         return $balance;
+    }
+
+    public function dailySpendVelocity()
+    {
+
+        $user = auth('sanctum')->user();
+
+        $today = Carbon::now()->format("Y-m-d");
+
+        $totalIncome = Transaction::where('user_id', $user->id)->where('type', 'income')->sum('amount');
+
+        $daysInMonth = Carbon::now()->startOfMonth()->daysInMonth();
+
+        $dailyLimit = round((float)$totalIncome / $daysInMonth, 2);
+
+        $todaySpending = Transaction::where('user_id', $user->id)->where('type', 'expense')->where('transaction_date', $today)->sum('amount');
+
+        $remainingAmount = round((float) $dailyLimit - $todaySpending, 2);
+
+        $state = "On Track";
+
+        if((($todaySpending/$dailyLimit) * 100) > 80){
+            if((($todaySpending/$dailyLimit) * 100) >= 100){
+                $state = "Over Limit";
+            }else{
+                $state = "Near Limit";
+            }
+             
+        }
+
+        return response()->json([
+            "success" => true,
+            "message" => "Daily spend velocity fetched successfully",
+            "data" => [
+                'daily_limit' => $dailyLimit,
+                'today_spend' => round((float)$todaySpending, 2),
+                'remaining_amount' => $remainingAmount,
+                'spent_percentage' =>round((float)($todaySpending/$dailyLimit) * 100),
+                'state' => $state,
+            ]
+        ]);
     }
 }
