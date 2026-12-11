@@ -145,7 +145,11 @@ class DashboardController extends Controller
 
         $today = Carbon::now()->format("Y-m-d");
 
-        $totalIncome = Transaction::where('user_id', $user->id)->where('type', 'income')->sum('amount');
+        $monthStart = Carbon::now()->startOfMonth()->format("Y-m-d");
+
+        $monthEnd = Carbon::now()->endOfMonth()->format("Y-m-d");
+
+        $totalIncome = Transaction::where('user_id', $user->id)->where('type', 'income')->whereBetween([$monthStart, $monthEnd])->sum('amount');
 
         $daysInMonth = Carbon::now()->startOfMonth()->daysInMonth();
 
@@ -157,13 +161,12 @@ class DashboardController extends Controller
 
         $state = "On Track";
 
-        if((($todaySpending/$dailyLimit) * 100) > 80){
-            if((($todaySpending/$dailyLimit) * 100) >= 100){
+        if ((($todaySpending / $dailyLimit) * 100) > 80) {
+            if ((($todaySpending / $dailyLimit) * 100) >= 100) {
                 $state = "Over Limit";
-            }else{
+            } else {
                 $state = "Near Limit";
             }
-             
         }
 
         return response()->json([
@@ -173,7 +176,7 @@ class DashboardController extends Controller
                 'daily_limit' => $dailyLimit,
                 'today_spend' => round((float)$todaySpending, 2),
                 'remaining_amount' => $remainingAmount,
-                'spent_percentage' =>round((float)($todaySpending/$dailyLimit) * 100),
+                'spent_percentage' => round((float)($todaySpending / $dailyLimit) * 100),
                 'state' => $state,
             ]
         ]);
