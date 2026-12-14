@@ -15,6 +15,7 @@ use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecurringController;
 use App\Http\Controllers\ReportController;
 use App\Http\Controllers\TransactionController;
+use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
 
 
@@ -51,4 +52,6 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::get('/export/transactions', [ExportController::class, 'transactions']);
     Route::get('/insights', [InsightController::class, 'index']);
     Route::post('/insights/chat', [InsightChatController::class, 'chats']);
+
+    Route::apiResource('/transfers', TransferController::class);
 });

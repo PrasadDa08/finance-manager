@@ -33,4 +33,14 @@ class Account extends Model
     {
         return $this->hasMany(RecurringTemplate::class);
     }
+
+    public function transfersFrom()
+    {
+        return $this->hasMany(Transfer::class, 'from_account_id');
+    }
+
+    public function transfersTo()
+    {
+        return $this->hasMany(Transfer::class, 'to_account_id');
+    }
 }
