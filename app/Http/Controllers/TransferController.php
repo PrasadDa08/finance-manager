@@ -12,16 +12,31 @@ class TransferController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
         $user = auth('sanctum')->user();
 
-        $transafers = Transfer::where('user_id', $user->id)->orderBy('transfer_date', 'desc')->orderBy('id', 'desc')->get();
+        $month = $request->query('month', now()->format('Y-m'));
+
+        $perPage = min(max((int) $request->query('per_page', 12), 10), 15);
+
+        $monthStart = Carbon::createFromFormat('Y-m', $month)->startOfMonth()->toDateString();
+
+        $monthEnd = Carbon::createFromFormat('Y-m', $month)->endOfMonth()->toDateString();
+
+        $transfers = Transfer::with(['fromAccount:id,name', 'toAccount:id,name'])->where('user_id', $user->id)->whereBetween('transfer_date', [$monthStart, $monthEnd])->orderBy('transfer_date', 'desc')->orderBy('id', 'desc')->paginate($perPage);
 
         return response()->json([
             'success' => true,
             'message' => 'Fetched Transfers successfully',
-            'data' => $transafers->load(['fromAccount:id,name', 'toAccount:id,name']),
+            'data' => $transfers->items(),
+            'meta' => [
+                'month' => $month,
+                'current_page' => $transfers->currentPage(),
+                'last_page' => $transfers->lastPage(),
+                'per_page' => $transfers->perPage(),
+                'total' => $transfers->total(),
+            ]
         ], 200);
     }
 
@@ -33,7 +48,7 @@ class TransferController extends Controller
 
         $validated = $request->validate([
             'from_account_id' => 'required|integer|exists:accounts,id',
-            'to_account_id' => 'required|integer|exists:accounts:id|different:from_account_id',
+            'to_account_id' => 'required|integer|exists:accounts,id|different:from_account_id',
             'amount' => 'required|numeric|min:0.01',
             'note' => 'nullable|string|max:255',
             'transfer_date' => 'date|required',
@@ -41,11 +56,11 @@ class TransferController extends Controller
 
         $user = auth('sanctum')->user();
 
-        $fromAccountCheck = Account::where('user_id', $user->id)->where('account_id', $validated['from_account_id'])->exists();
+        $fromAccountCheck = Account::where('user_id', $user->id)->where('id', $validated['from_account_id'])->exists();
 
-        $toAccountCheck = Account::where('user_id', $user->id)->where('account_id', $validated['to_account_id'])->exists();
+        $toAccountCheck = Account::where('user_id', $user->id)->where('id', $validated['to_account_id'])->exists();
 
-        if (!$fromAccountCheck && !$toAccountCheck) {
+        if (!$fromAccountCheck || !$toAccountCheck) {
             return response()->json([
                 'success' => false,
                 'message' => "Accounts dosen't belongs to the user",
@@ -85,7 +100,7 @@ class TransferController extends Controller
         return response()->json([
             'success' => true,
             'message' => "Transfer data fetched successfully",
-            'data' => $transfer,
+            'data' => $transfer->load(['fromAccount:id,name', 'toAccount:id,name']),
         ], 200);
     }
 
@@ -96,7 +111,7 @@ class TransferController extends Controller
     {
         $validated = $request->validate([
             'from_account_id' => 'required|integer|exists:accounts,id',
-            'to_account_id' => 'required|integer|exists:accounts:id|different:from_account_id',
+            'to_account_id' => 'required|integer|exists:accounts,id|different:from_account_id',
             'amount' => 'required|numeric|min:0.01',
             'note' => 'nullable|string',
             'transfer_date' => 'date|required',
@@ -104,11 +119,11 @@ class TransferController extends Controller
 
         $user = auth('sanctum')->user();
 
-        $fromAccountCheck = Account::where('user_id', $user->id)->where('account_id', $validated['from_account_id'])->exists();
+        $fromAccountCheck = Account::where('user_id', $user->id)->where('id', $validated['from_account_id'])->exists();
 
-        $toAccountCheck = Account::where('user_id', $user->id)->where('account_id', $validated['to_account_id'])->exists();
+        $toAccountCheck = Account::where('user_id', $user->id)->where('id', $validated['to_account_id'])->exists();
 
-        if (!$fromAccountCheck && !$toAccountCheck) {
+        if (!$fromAccountCheck || !$toAccountCheck) {
             return response()->json([
                 'success' => false,
                 'message' => "Accounts dosen't belongs to the user",
@@ -122,7 +137,7 @@ class TransferController extends Controller
             ], 403);
         }
 
-        $validated['user_id'] = $user->id;
+
 
         $validated['transfer_date'] = $validated['transfer_date'] ? $validated['transfer_date'] : Carbon::now()->format("Y-m-d");
 

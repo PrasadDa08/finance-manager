@@ -5,7 +5,7 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Model;
 
-#[Fillable('user_id', 'from_account_id', 'to_account_id', 'ammount', 'note', 'transfer_date')]
+#[Fillable('user_id', 'from_account_id', 'to_account_id', 'amount', 'note', 'transfer_date')]
 
 class Transfer extends Model
 {

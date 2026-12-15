@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Transaction;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 
 class TransactionController extends Controller
@@ -12,14 +13,30 @@ class TransactionController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index()
+    public function index(Request $request)
     {
-        $transactions = auth('sanctum')->user()->transactions()->with('account:id,name', 'category:id,name,type,color')->orderBy('transaction_date', 'desc')->orderBy('id', 'desc')->get();
+
+        $month = $request->query('month', now()->format('Y-m'));
+
+        $perPage = min(max((int) $request->query('per_page', 12), 10), 15);
+
+        $monthStart = Carbon::createFromFormat('Y-m', $month)->startOfMonth()->toDateString();
+
+        $monthEnd = Carbon::createFromFormat('Y-m', $month)->endOfMonth()->toDateString();
+
+        $transactions = auth('sanctum')->user()->transactions()->with('account:id,name', 'category:id,name,type,color')->whereBetween('transaction_date', [$monthStart, $monthEnd])->orderBy('transaction_date', 'desc')->orderBy('id', 'desc')->paginate($perPage);
 
         return response()->json([
             'success' => true,
             "message" => "Transactions fetched successfully",
-            "data" => $transactions,
+            "data" => $transactions->items(),
+            'meta' => [
+                'month' => $month,
+                'current_page' => $transactions->currentPage(),
+                'last_page' => $transactions->lastPage(),
+                'per_page' => $transactions->perPage(),
+                'total' => $transactions->total(),
+            ],
         ], 200);
     }
 
