@@ -3,6 +3,8 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
+use App\Models\Transaction;
+use App\Models\Transfer;
 use Illuminate\Http\Request;
 
 
@@ -16,6 +18,19 @@ class AccountController extends Controller
     {
         // $user = auth('sanctum')->user();
         $accounts = auth('sanctum')->user()->accounts()->orderBy('id', 'desc')->get();
+
+        foreach ($accounts as $acc) {
+
+            $income = Transaction::where('user_id', $acc->user_id)->where('account_id', $acc->id)->where('type', 'income')->sum('amount');
+
+            $expense = Transaction::where('user_id', $acc->user_id)->where('account_id', $acc->id)->where('type', 'expense')->sum('amount');
+
+            $out = Transfer::where('user_id', $acc->user_id)->where('from_account_id', $acc->id)->sum('amount');
+
+            $in = Transfer::where('user_id', $acc->user_id)->where('to_account_id', $acc->id)->sum('amount');
+
+            $acc->current_balance = round((float)$acc->opening_balance + (float) $income + (float) $in - (float) $expense - (float) $out, 2);
+        }
 
         return response()->json([
             "success" => true,
@@ -72,6 +87,16 @@ class AccountController extends Controller
                 "message" => "Account dosen't belongs to you",
             ], 403);
         }
+
+        $income = Transaction::where('user_id', $user->id)->where('account_id', $account->id)->where('type', 'income')->sum('amount');
+
+        $expense = Transaction::where('user_id', $user->id)->where('account_id', $account->id)->where('type', 'expense')->sum('amount');
+
+        $out = Transfer::where('user_id', $user->id)->where('from_account_id', $account->id)->sum('amount');
+
+        $in = Transfer::where('user_id', $user->id)->where('to_account_id', $account->id)->sum('amount');
+
+        $account->current_balance = round((float)$account->opening_balance + (float) $income + (float) $in - (float) $expense - (float) $out, 2);
 
         return response()->json([
             "success" => true,
