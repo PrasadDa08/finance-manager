@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\SecurityMailService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
@@ -102,6 +103,8 @@ class PasswordResetController extends Controller
         $user->update([
             'password' => Hash::make($validated['password']),
         ]);
+
+        app(SecurityMailService::class)->send($user);
 
         DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
 
