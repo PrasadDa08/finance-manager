@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Services\EmailLogService;
 use App\Services\SecurityMailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Hash;
@@ -72,6 +73,7 @@ class ProfileController extends Controller
         ]);
 
         app(SecurityMailService::class)->send($user);
+        app(EmailLogService::class)->markSent($user->id, 'password_changed', null, null, now()->toDateString());
 
         return response()->json([
             'success' => true,

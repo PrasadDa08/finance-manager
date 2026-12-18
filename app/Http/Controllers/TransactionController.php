@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Transaction;
+use App\Services\BudgetAlertMailService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
 
@@ -94,6 +95,8 @@ class TransactionController extends Controller
             'transaction_date' => $validated['transaction_date']
         ]);
 
+        app(BudgetAlertMailService::class)->checkForUser($user, $transaction->account_id);
+
         return response()->json([
             'success' => true,
             'message' => "Transaction added successfully",
@@ -171,6 +174,8 @@ class TransactionController extends Controller
 
         $transaction->update($validated);
 
+        app(BudgetAlertMailService::class)->checkForUser($user, $validated['account_id']);
+
         return response()->json([
             'success' => true,
             'message' => 'Transaction updated successfully',
@@ -193,6 +198,8 @@ class TransactionController extends Controller
         }
 
         $transaction->delete();
+
+        app(BudgetAlertMailService::class)->checkForUser($user, $transaction->account_id);
 
         return response()->json([
             'success' => true,

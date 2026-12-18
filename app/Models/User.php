@@ -67,7 +67,13 @@ class User extends Authenticatable
         return $this->hasMany(RecurringRun::class);
     }
 
-    public function transfers(){
+    public function transfers()
+    {
         return $this->hasMany(Transfer::class);
+    }
+
+    public function emailLogs()
+    {
+        return $this->hasMany(EmailLog::class);
     }
 }

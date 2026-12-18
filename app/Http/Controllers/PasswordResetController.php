@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\User;
+use App\Services\EmailLogService;
 use App\Services\SecurityMailService;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -105,6 +106,7 @@ class PasswordResetController extends Controller
         ]);
 
         app(SecurityMailService::class)->send($user);
+        app(EmailLogService::class)->markSent($user->id, 'password_changed', null, null, now()->toDateString());
 
         DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
 
