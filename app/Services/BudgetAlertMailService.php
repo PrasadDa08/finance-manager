@@ -80,10 +80,15 @@ class BudgetAlertMailService
         float $spent,
         float $limit
     ): void {
-        $this->emailLogs->alreadySent($user->id, $type, 'budget', $budget->id, $period);
+
+        if ($this->emailLogs->alreadySent($user->id, $type, 'budget', $budget->id, $period))  {
+            return;
+        };
 
         Mail::to($user->email)->send(new BudgetThresholdMail($user->name, $label, $status, $spent, $limit));
 
         $this->emailLogs->markSent($user->id, $type, 'budget', $budget->id, $period);
     }
 }
+
+
