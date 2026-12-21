@@ -61,9 +61,7 @@ class BudgetAlertMailService
 
             if ($ratio >= 1.0) {
                 $this->sendIfNeeded($user, $budget, 'budget_100', $period, 'over', $label, $spent, $limit);
-            }
-
-            if ($ratio >= 0.8) {
+            } else if ($ratio >= 0.8) {
                 $this->sendIfNeeded($user, $budget, 'budget_80', $period, 'near', $label, $spent, $limit);
             }
         }
@@ -81,7 +79,7 @@ class BudgetAlertMailService
         float $limit
     ): void {
 
-        if ($this->emailLogs->alreadySent($user->id, $type, 'budget', $budget->id, $period))  {
+        if ($this->emailLogs->alreadySent($user->id, $type, 'budget', $budget->id, $period)) {
             return;
         };
 
@@ -90,5 +88,3 @@ class BudgetAlertMailService
         $this->emailLogs->markSent($user->id, $type, 'budget', $budget->id, $period);
     }
 }
-
-

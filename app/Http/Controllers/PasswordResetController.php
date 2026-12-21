@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendPasswordChangedMailJob;
 use App\Models\User;
 use App\Services\EmailLogService;
 use App\Services\SecurityMailService;
@@ -105,8 +106,7 @@ class PasswordResetController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        app(SecurityMailService::class)->send($user);
-        app(EmailLogService::class)->markSent($user->id, 'password_changed', null, null, now()->toDateString());
+        SendPasswordChangedMailJob::dispatch($user->id);
 
         DB::table('password_reset_tokens')->where('email', $validated['email'])->delete();
 

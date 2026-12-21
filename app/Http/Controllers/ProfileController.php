@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendPasswordChangedMailJob;
 use App\Services\EmailLogService;
 use App\Services\SecurityMailService;
 use Illuminate\Http\Request;
@@ -72,8 +73,7 @@ class ProfileController extends Controller
             'password' => Hash::make($validated['password']),
         ]);
 
-        app(SecurityMailService::class)->send($user);
-        app(EmailLogService::class)->markSent($user->id, 'password_changed', null, null, now()->toDateString());
+        SendPasswordChangedMailJob::dispatch($user->id);
 
         return response()->json([
             'success' => true,

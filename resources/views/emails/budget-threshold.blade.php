@@ -172,7 +172,7 @@ $progressColor = $isOver ? '#F5222D' : '#E5A94B';
                                                             <td
                                                                 width="{{ $progressWidth }}%"
                                                                 bgcolor="{{ $progressColor }}"
-                                                                style="height:9px; background-color:{{ $progressColor }};"></td>
+                                                                style="height:9px; background-color :{{ $progressColor }};"></td>
                                                             <td></td>
                                                         </tr>
                                                     </table>

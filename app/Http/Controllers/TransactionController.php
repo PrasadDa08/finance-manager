@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Jobs\SendBudgetAlertMailJob;
 use App\Models\Account;
 use App\Models\Category;
 use App\Models\Transaction;
@@ -95,7 +96,9 @@ class TransactionController extends Controller
             'transaction_date' => $validated['transaction_date']
         ]);
 
-        app(BudgetAlertMailService::class)->checkForUser($user, $transaction->account_id);
+
+        // app(BudgetAlertMailService::class)->checkForUser($user, $transaction->account_id);
+        SendBudgetAlertMailJob::dispatch($user->id, $transaction->account_id);
 
         return response()->json([
             'success' => true,
@@ -174,7 +177,8 @@ class TransactionController extends Controller
 
         $transaction->update($validated);
 
-        app(BudgetAlertMailService::class)->checkForUser($user, $validated['account_id']);
+        // app(BudgetAlertMailService::class)->checkForUser($user, $validated['account_id']);
+        SendBudgetAlertMailJob::dispatch($user->id, $validated['account_id']);
 
         return response()->json([
             'success' => true,
@@ -199,7 +203,8 @@ class TransactionController extends Controller
 
         $transaction->delete();
 
-        app(BudgetAlertMailService::class)->checkForUser($user, $transaction->account_id);
+        // app(BudgetAlertMailService::class)->checkForUser($user, $transaction->account_id);
+        SendBudgetAlertMailJob::dispatch($user->id, $transaction->account_id);
 
         return response()->json([
             'success' => true,
