@@ -24,6 +24,7 @@ class BudgetThresholdMail extends Mailable
     /**
      * Get the message envelope.
      */
+       
     public function envelope(): Envelope
     {
         $subject = $this->status === 'over'
