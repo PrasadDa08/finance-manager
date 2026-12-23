@@ -25,7 +25,7 @@ class InactivityReminderMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Inactivity Reminder Mail',
+            subject: "It's been a while — come back to Finance Manager",
         );
     }
 

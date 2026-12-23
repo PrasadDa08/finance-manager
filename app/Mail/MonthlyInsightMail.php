@@ -17,7 +17,7 @@ class MonthlyInsightMail extends Mailable
     /**
      * Create a new message instance.
      */
-    public function __construct(public string $userName, public string $month, public array $insights)
+    public function __construct(public string $userName, public string $month, public float $income, public float $expense, public float $net, public array $allCategories)
     {
         //
     }
@@ -28,7 +28,7 @@ class MonthlyInsightMail extends Mailable
     public function envelope(): Envelope
     {
         return new Envelope(
-            subject: 'Monthly Insight Mail',
+            subject: "Your {$this->month} Financial Summary is Ready",
         );
     }
 
@@ -38,7 +38,15 @@ class MonthlyInsightMail extends Mailable
     public function content(): Content
     {
         return new Content(
-            view: 'view.name',
+            view: 'emails.monthly-insight',
+            with: [
+                'userName' => $this->userName,
+                'period' => $this->month,
+                'income' => $this->income,
+                'expense' => $this->expense,
+                'net' => $this->net,
+                'allCategories' => $this->allCategories,
+            ],
         );
     }
 

@@ -36,6 +36,14 @@ class WeeklySummaryMail extends Mailable
     {
         return new Content(
             view: 'emails.weekly-summary',
+            with: [
+                'userName' => $this->userName,
+                'rangeLabel' => $this->rangeLabel,
+                'income' => $this->income,
+                'expense' => $this->expense,
+                'net' => $this->net,
+                'topCategories' => $this->topCategories,
+            ],
         );
     }
 

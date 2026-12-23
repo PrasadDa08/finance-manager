@@ -14,17 +14,19 @@ class InactivityReminderMailJob implements ShouldQueue
     /**
      * Create a new job instance.
      */
-    public function __construct() {}
+    public function __construct(public int $userId) {}
 
     /**
      * Execute the job.
      */
     public function handle(InactivityReminderMailService $inactivityReminder): void
     {
-        $users = User::all();
+        $user = User::find($this->userId);
 
-        foreach ($users as $user) {
-            $inactivityReminder->sendIfInactive($user);
+        if (!$user || !$user->email) {
+            return;
         }
+
+        $inactivityReminder->sendIfInactive($user);
     }
 }
