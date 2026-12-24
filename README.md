@@ -54,9 +54,16 @@ In order to ensure that the Laravel community is welcoming to all, please review
 
 If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
 
-## License
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Copyright and License
+
+Copyright © 2026 Prasad N. Datir. All rights reserved.
+
+This repository contains proprietary software developed for Finance Manager.
+
+Viewing or accessing this repository does not grant permission to copy, modify, redistribute, commercially exploit, or publish this software or derivative works without prior written permission from the copyright owner.
+
+All rights are reserved unless expressly authorized in writing.
 =======
 # finance-manager
 Finance Manage Application
