@@ -1,23 +1,21 @@
-# This is a basic workflow that is manually triggered
 
 name: Email Scheduler
 
-# Controls when the action will run. Workflow runs when manually triggered using the UI
-# or API.
 on:
-schedule:
- - corn: '*/15 * * * *'
+  schedule:
+    - cron: '*/15 * * * *'
   workflow_dispatch:
+
 jobs:
   scheduler:
-  runs-on: ubantu-latest
+    runs-on: ubuntu-latest
 
-  steps:
-  - name: Checkout Repositry
-  uses: actions/checkout@v4
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v4
 
-  - name: Setup PHP
-    uses: shivammathur/setup-php@v2
+      - name: Setup PHP
+        uses: shivammathur/setup-php@v2
         with:
           php-version: '8.3'
           extensions: mbstring, pdo, pdo_pgsql, pgsql, bcmath, intl, zip
@@ -39,3 +37,4 @@ jobs:
           DB_USERNAME: ${{ secrets.DB_USERNAME }}
           DB_PASSWORD: ${{ secrets.DB_PASSWORD }}
           DB_SSLMODE: require
+          QUEUE_CONNECTION: database
