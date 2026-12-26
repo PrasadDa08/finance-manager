@@ -9,8 +9,8 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 
-Schedule::command('emails:weekly-summary')->weeklyOn(1, '9:30')->withoutOverlapping();
+Schedule::command('emails:weekly-summary')->everyMinute()->mondays()->withoutOverlapping();
 
-Schedule::command('emails:monthly-summary')->monthlyOn(1, '9:00')->withoutOverlapping();
+Schedule::command('emails:monthly-summary')->everyMinute()->monthlyOn(1)->withoutOverlapping();
 
-Schedule::command('emails:inactive')->dailyAt('10:00')->withoutOverlapping();
+Schedule::command('emails:inactive')->everyMinute()->withoutOverlapping();

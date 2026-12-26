@@ -2,9 +2,9 @@
 name: Email Scheduler
 
 on:
+  workflow_dispatch:
   schedule:
     - cron: '6,21,36,51 * * * *'
-  workflow_dispatch:
 
 jobs:
   scheduler:
