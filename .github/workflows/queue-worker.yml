@@ -44,3 +44,4 @@ jobs:
           MAIL_ENCRYPTION: ${{ secrets.MAIL_ENCRYPTION }}
           MAIL_FROM_ADDRESS: ${{ secrets.MAIL_FROM_ADDRESS }}
           MAIL_FROM_NAME: ${{ secrets.MAIL_FROM_NAME }}
+          RESEND_API_KEY: ${{ secrets.RESEND_API_KEY }}
