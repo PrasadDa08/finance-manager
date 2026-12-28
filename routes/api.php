@@ -14,6 +14,7 @@ use App\Http\Controllers\PasswordResetController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\RecurringController;
 use App\Http\Controllers\ReportController;
+use App\Http\Controllers\TermsController;
 use App\Http\Controllers\TransactionController;
 use App\Http\Controllers\TransferController;
 use Illuminate\Support\Facades\Route;
@@ -28,8 +29,13 @@ Route::post('/register/verify-otp', [AuthController::class, 'verifyOtp']);
 Route::post('/forgot-password', [PasswordResetController::class, 'forgot']);
 Route::post('/reset-password', [PasswordResetController::class, 'reset']);
 
-Route::middleware('auth:sanctum')->group(function () {
-    Route::post("/logout", [AuthController::class, 'logout']);
+Route::middleware('auth:sanctum')->group(function(){
+    Route::post('/terms/accept', [TermsController::class, 'accept']);
+    Route::post('/terms/withdraw', [TermsController::class, 'withdraw']);
+    Route::post('/logout',  [AuthController::class, 'logout']);
+});
+
+Route::middleware(['auth:sanctum', 'terms'])->group(function () {
     Route::get('/user', [AuthController::class, 'user']);
     Route::apiResource("/accounts", AccountController::class);
     Route::apiResource("/categories", CategoryController::class);
