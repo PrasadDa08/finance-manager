@@ -151,6 +151,7 @@ class AuthController extends Controller
         $validated = $request->validate([
             'email' => 'required|email',
             'otp' => 'required|string|size:6',
+            'terms_accepted' => 'required|accepted'
         ]);
 
         $record = \App\Models\RegistrationOtp::where('email', $validated['email'])
@@ -184,6 +185,8 @@ class AuthController extends Controller
             'email' => $record->email,
             'password' => $record->password, // already hashed
         ]);
+
+        app(\App\Services\ConsentService::class)->accept($user, 'register', $request);
 
         $record->delete();
 
