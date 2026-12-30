@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\Account;
+use App\Models\Category;
 use App\Models\Transaction;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -14,16 +15,15 @@ class DashboardController extends Controller
         $user = $request->user();
 
         $validated = $request->validate([
-            'period' => 'nullable|in:all,this_week,this_month,this_year',
             'account_id' => 'nullable|exists:accounts,id',
-            'from_date' => 'nullable|date',
-            'to_date' => 'nullable|date|after_or_equal:from_date',
         ]);
 
-        $period = $validated['period'] ?? 'all';
         $accountId = $validated['account_id'] ?? null;
-        $fromDate = $validated['from_date'] ?? null;
-        $toDate = $validated['to_date'] ?? null;
+
+        $month = Carbon::now();
+
+        $monthStart = $month->copy()->startOfMonth()->toDateString();
+        $monthEnd = $month->copy()->endOfMonth()->toDateString();
 
         if ($accountId) {
             $account = Account::where('id', $accountId)->where('user_id', $user->id)->first();
@@ -36,9 +36,8 @@ class DashboardController extends Controller
             }
         }
 
-        [$start, $end] = $this->resolveDateRange($period, $fromDate, $toDate);
 
-        $transactionsQuery = Transaction::where('user_id', $user->id);
+        $transactionsQuery = Transaction::where('user_id', $user->id)->whereBetween('transaction_date', [$monthStart, $monthEnd]);
 
         if ($accountId) {
             $transactionsQuery->where('account_id', $accountId);
@@ -46,19 +45,11 @@ class DashboardController extends Controller
 
         $filterQuery = clone $transactionsQuery;
 
-        if ($start) {
-            $filterQuery->where('transaction_date', '>=', $start);
-        }
-
-        if ($end) {
-            $filterQuery->where('transaction_date', '<=', $end);
-        }
-
         $totalIncome = (clone $filterQuery)->where('type', 'income')->sum('amount');
 
         $totalExpense = (clone $filterQuery)->where('type', 'expense')->sum('amount');
 
-        $totalBalance = $this->calculateBalance($user->id, $accountId);
+        // $totalBalance = $this->calculateBalance($user->id, $accountId);
 
         $recentTransactions = (clone $filterQuery)->with(['account:id,name', 'category:id,name,type'])->orderBy('transaction_date', 'desc')->orderBy('id', 'desc')->limit(5)->get();
 
@@ -67,13 +58,10 @@ class DashboardController extends Controller
             'message' => 'Dashboard data fetched successfully',
             'data' => [
                 'filters' => [
-                    'period' => $period,
                     'account_id' => $accountId,
-                    'from_date' => $start,
-                    'to_date' => $end
                 ],
                 'summary' => [
-                    'total_balance' => round((float) $totalBalance, 2),
+                    // 'total_balance' => round((float) $totalBalance, 2),
                     'total_income' => round((float) $totalIncome, 2),
                     'total_expense' => round((float) $totalExpense, 2),
                     'net' => round((float) $totalIncome - (float) $totalExpense, 2),
@@ -84,59 +72,30 @@ class DashboardController extends Controller
     }
 
 
-    private function resolveDateRange(?string $period, ?string $fromDate, ?string $toDate): array
-    {
 
-        if ($fromDate || $toDate) {
-            return [
-                $fromDate ? Carbon::parse($fromDate)->toDateString() : null,
-                $toDate ? Carbon::parse($toDate)->toDateString() : null,
-            ];
-        }
+    // private function calculateBalance(int $userId, ?int $accountId = null): float
+    // {
+    //     $accountsQuery = Account::where('user_id', $userId);
 
-        $now = Carbon::now();
+    //     if ($accountId) {
+    //         $accountsQuery->where('id', $accountId);
+    //     }
 
-        return match ($period) {
-            'this_week' => [
-                $now->copy()->startOfWeek()->toDateString(),
-                $now->copy()->endOfWeek()->toDateString(),
-            ],
-            'this_month' =>
-            [
-                $now->copy()->startOfMonth()->toDateString(),
-                $now->copy()->endOfMonth()->toDateString(),
-            ],
-            'this_year' => [
-                $now->copy()->startOfYear()->toDateString(),
-                $now->copy()->endOfYear()->toDateString()
-            ],
-            default => [null, null],
-        };
-    }
+    //     $accounts = $accountsQuery->get();
 
-    private function calculateBalance(int $userId, ?int $accountId = null): float
-    {
-        $accountsQuery = Account::where('user_id', $userId);
+    //     $balance = 0;
 
-        if ($accountId) {
-            $accountsQuery->where('id', $accountId);
-        }
+    //     foreach ($accounts as $account) {
+    //         $txQuery = Transaction::where('user_id', $userId)->where('account_id', $account->id);
 
-        $accounts = $accountsQuery->get();
+    //         $income = (clone $txQuery)->where('type', 'income')->sum('amount');
+    //         $expense = (clone $txQuery)->where('type', 'expense')->sum('amount');
 
-        $balance = 0;
+    //         $balance += (float) $account->opening_balance + (float) $income - (float) $expense;
+    //     }
 
-        foreach ($accounts as $account) {
-            $txQuery = Transaction::where('user_id', $userId)->where('account_id', $account->id);
-
-            $income = (clone $txQuery)->where('type', 'income')->sum('amount');
-            $expense = (clone $txQuery)->where('type', 'expense')->sum('amount');
-
-            $balance += (float) $account->opening_balance + (float) $income - (float) $expense;
-        }
-
-        return $balance;
-    }
+    //     return $balance;
+    // }
 
     public function dailySpendVelocity()
     {
@@ -179,6 +138,40 @@ class DashboardController extends Controller
                 'spent_percentage' => round((float)($todaySpending / $dailyLimit) * 100),
                 'state' => $state,
             ]
+        ]);
+    }
+
+    public function categoryWisePercentage()
+    {
+
+        $monthStart = Carbon::now()->startOfMonth()->format("Y-m-d");
+
+        $monthEnd = Carbon::now()->endOfMonth()->format("Y-m-d");
+
+        $user = auth('sanctum')->user();
+
+        $totalIncome = Transaction::where('user_id', $user->id)->where('type', 'income')->whereBetween('transaction_date', [$monthStart, $monthEnd])->sum('amount');
+
+        $catWisePercent = Transaction::where('user_id', $user->id)->where('type', 'expense')->whereBetween('transaction_date', [$monthStart, $monthEnd])->selectRaw('category_id, SUM(amount) as total_amount')->groupBy('category_id')->orderByDesc('total_amount')->with('category:id,name')->get()->map(function ($cat) use ($totalIncome) {
+
+            $percent = ($totalIncome > 0) ? round(($cat->total_amount / $totalIncome) * 100, 2) : 0;
+
+            return [
+                'cat_id' => $cat->category_id,
+                'cat_name' => $cat?->category->name,
+                'cat_spending' => $cat->total_amount,
+                'percent' => $percent,
+            ];
+        });
+
+        return response()->json([
+            'success' => true,
+            'message' => 'catwise percentage fetched successfully',
+            'data' => [
+                'month' => Carbon::now()->format('m-Y'),
+                'total_income' => $totalIncome,
+                'category_percentage' => $catWisePercent
+            ],
         ]);
     }
 }

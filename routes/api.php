@@ -42,6 +42,7 @@ Route::middleware(['auth:sanctum', 'terms'])->group(function () {
     Route::apiResource("/transactions", TransactionController::class);
     Route::get("/dashboard", [DashboardController::class, 'index']);
     Route::get("/dailyVelocity", [DashboardController::class, 'dailySpendVelocity']);
+    Route::get("/categoryPercentage", [DashboardController::class, 'categoryWisePercentage']);
     Route::post('/feedback', [FeedbackController::class, 'store']);
     Route::apiResource("/budgets", BudgetController::class);
 
