@@ -50,7 +50,7 @@ class TransactionController extends Controller
         $validated = $request->validate([
             'account_id' => 'required|exists:accounts,id',
             'category_id' => 'required|exists:categories,id',
-            'type' => 'required|in:income,expense',
+            'type' => 'required|in:income,expense,adjustment',
             'amount' => 'required|numeric|min:0.01',
             'note' => 'nullable|string|max:255',
             'transaction_date' => 'required|date',
@@ -133,7 +133,7 @@ class TransactionController extends Controller
         $validated = $request->validate([
             'account_id' => 'required|exists:accounts,id',
             'category_id' => 'required|exists:categories,id',
-            'type' => 'required|in:income,expense',
+            'type' => 'required|in:income,expense,adjustment',
             'amount' => 'required|numeric|min:0.01',
             'note' => 'nullable|string|max:255',
             'transaction_date' => 'required|date',

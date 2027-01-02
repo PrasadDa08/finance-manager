@@ -32,7 +32,7 @@ class CategoryController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:100',
-            'type' => 'required|in:income,expense',
+            'type' => 'required|in:income,expense,adjustment',
             'icon' => 'string|nullable|max:50',
             'color' => 'string|nullable|max:20',
             'is_default' => 'boolean'
@@ -87,7 +87,7 @@ class CategoryController extends Controller
     {
         $validated = $request->validate([
             'name' => 'required|string|max:100',
-            'type' => 'required|in:income,expense',
+            'type' => 'required|in:income,expense,adjustment',
             'icon' => 'string|nullable|max:50',
             'color' => 'string|nullable|max:20',
         ]);

@@ -120,7 +120,7 @@ class DashboardController extends Controller
 
         $state = "On Track";
 
-        if ((($todaySpending / $dailyLimit) * 100) > 80) {
+        if (($dailyLimit > 0) && ((($todaySpending / $dailyLimit) * 100) > 80)) {
             if ((($todaySpending / $dailyLimit) * 100) >= 100) {
                 $state = "Over Limit";
             } else {
@@ -135,7 +135,7 @@ class DashboardController extends Controller
                 'daily_limit' => $dailyLimit,
                 'today_spend' => round((float)$todaySpending, 2),
                 'remaining_amount' => $remainingAmount,
-                'spent_percentage' => round((float)($todaySpending / $dailyLimit) * 100),
+                'spent_percentage' => $dailyLimit > 0 ? round((float)($todaySpending / $dailyLimit) * 100) : 0,
                 'state' => $state,
             ]
         ]);

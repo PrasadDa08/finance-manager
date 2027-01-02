@@ -31,11 +31,11 @@ class FinanceSnapshotBuilder
 
         $savingsRate = $totalIncome > 0 ? round(($net / $totalIncome) * 100, 1) : 0;
 
-        $lastMonthExpense = Transaction::where('user_id', $user->id)->where('type', 'expense')->whereBetween('transaction_date', [$prevStart->toDateString(), $prevEnd->toDateString()])->sum('amount');
+        $lastMonthExpense = Transaction::where('user_id', $user->id)->where('type', 'expense')->whereBetween('transaction_date', [$prevStart->toDateString(), $prevEnd->toDateString()])->sum('amount') ?? 0;
 
-        $lastMonthIncome = Transaction::where('user_id', $user->id)->where('type', 'income')->whereBetween('transaction_date', [$prevStart->toDateString(), $prevEnd->toDateString()])->sum('amount');
+        $lastMonthIncome = Transaction::where('user_id', $user->id)->where('type', 'income')->whereBetween('transaction_date', [$prevStart->toDateString(), $prevEnd->toDateString()])->sum('amount') ?? 0;
 
-        $lastNet = $lastMonthIncome - $lastMonthExpense;
+        $lastNet = ($lastMonthIncome - $lastMonthExpense) ?? 0;
 
         if ($lastMonthExpense > 0) {
             $expenseVsLast = round((($totalExpense - $lastMonthExpense) / $lastMonthExpense) * 100, 1);
@@ -49,10 +49,10 @@ class FinanceSnapshotBuilder
 
         $byCaregoryVsLast = $expenseByCategory->map(function ($catExp) use ($lastExpenseByCategory, $totalExpense) {
             $category = Category::find($catExp->category_id);
-            $totalExpAmount = $catExp->total_amt;
+            $totalExpAmount = $catExp->total_amt ?? 0;
             $totalLastAmt = $lastExpenseByCategory->get($catExp->category_id)?->last_amt ?? 0;
 
-            $catExpenseVsOverallExpense = ($totalExpAmount / $totalExpense) * 100;
+            $catExpenseVsOverallExpense = $totalExpense > 0 ? ($totalExpAmount / $totalExpense) * 100 : 0;
 
             $net = $totalExpAmount - $totalLastAmt;
 
@@ -89,9 +89,9 @@ class FinanceSnapshotBuilder
         $dateViseExpenses = Transaction::where('user_id', $user->id)->where('type', 'expense')->whereBetween('transaction_date', [$monthStart, $monthEnd])->selectRaw('transaction_date, Sum(amount) as total')->groupBy('transaction_date')->pluck('total', 'transaction_date');
 
         $biggestDay = $dateViseExpenses->search($dateViseExpenses->max());
-        $biggestAmount = (float) $dateViseExpenses->max();
+        $biggestAmount = (float) $dateViseExpenses->max() ?? 0;
 
-        $biggestAmountVsOverall = ($biggestAmount / $totalExpense) * 100;
+        $biggestAmountVsOverall = $totalExpense > 0 ? ($biggestAmount / $totalExpense) * 100 : 0;
 
 
         $averagDailyLimit = round($totalExpense / $daysInMonth, 2) ?? 0;
